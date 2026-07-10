@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Recipe Generator — IBM watsonx.ai</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+
+  <!-- ── Header ─────────────────────────────────────────────────────────── -->
+  <header class="site-header">
+    <div class="container">
+      <div class="header-inner">
+        <div class="logo">
+          <div class="logo-icon-wrap">🍳</div>
+          <div>
+            <h1 class="logo-title">AI Recipe Generator</h1>
+            <p class="logo-sub">Powered by IBM watsonx.ai &amp; Granite LLM</p>
+          </div>
+        </div>
+        <div class="header-badge">✦ IBM Granite · Llama · watsonx.ai</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Main ───────────────────────────────────────────────────────────── -->
+  <main class="main-content">
+    <div class="container">
+      <div class="layout">
+
+        <!-- ── Input Panel ───────────────────────────────────────────── -->
+        <aside class="input-panel">
+          <div class="panel-header">
+            <span class="panel-tag">✦ AI-Powered</span>
+            <h2 class="panel-title">What's in your kitchen?</h2>
+            <p class="panel-desc">Tell us your ingredients and preferences — Granite AI will craft the perfect recipe for you.</p>
+          </div>
+
+          <hr class="panel-divider" />
+
+          <form id="recipeForm" novalidate>
+
+            <!-- Ingredients -->
+            <div class="form-group">
+              <label for="ingredients" class="form-label">
+                <span class="label-icon">🥕</span>
+                Ingredients <span class="required">*</span>
+              </label>
+              <textarea
+                id="ingredients"
+                name="ingredients"
+                class="form-control"
+                rows="4"
+                placeholder="e.g. chicken, garlic, tomatoes, olive oil, pasta…"
+                required
+              ></textarea>
+              <p class="form-hint">Separate ingredients with commas (max 20).</p>
+
+              <!-- Quick-add chips -->
+              <div class="quick-add">
+                <span class="quick-label">Quick add</span>
+                <button type="button" class="chip" data-val="chicken">🍗 Chicken</button>
+                <button type="button" class="chip" data-val="pasta">🍝 Pasta</button>
+                <button type="button" class="chip" data-val="tomatoes">🍅 Tomatoes</button>
+                <button type="button" class="chip" data-val="garlic">🧄 Garlic</button>
+                <button type="button" class="chip" data-val="onion">🧅 Onion</button>
+                <button type="button" class="chip" data-val="rice">🍚 Rice</button>
+                <button type="button" class="chip" data-val="eggs">🥚 Eggs</button>
+                <button type="button" class="chip" data-val="butter">🧈 Butter</button>
+                <button type="button" class="chip" data-val="cheese">🧀 Cheese</button>
+                <button type="button" class="chip" data-val="spinach">🥬 Spinach</button>
+              </div>
+            </div>
+
+            <hr class="panel-divider" />
+
+            <!-- Filters grid -->
+            <div class="select-grid">
+              <!-- Cuisine -->
+              <div class="form-group">
+                <label for="cuisine" class="form-label">
+                  <span class="label-icon">🌍</span> Cuisine
+                </label>
+                <select id="cuisine" name="cuisine" class="form-control form-select">
+                  <option value="Any">Any Cuisine</option>
+                  <option value="Italian">🇮🇹 Italian</option>
+                  <option value="Indian">🇮🇳 Indian</option>
+                  <option value="Mexican">🇲🇽 Mexican</option>
+                  <option value="Chinese">🇨🇳 Chinese</option>
+                  <option value="Japanese">🇯🇵 Japanese</option>
+                  <option value="Mediterranean">🌊 Mediterranean</option>
+                  <option value="American">🇺🇸 American</option>
+                  <option value="French">🇫🇷 French</option>
+                  <option value="Thai">🇹🇭 Thai</option>
+                  <option value="Middle Eastern">🌙 Middle Eastern</option>
+                </select>
+              </div>
+
+              <!-- Meal Type -->
+              <div class="form-group">
+                <label for="meal_type" class="form-label">
+                  <span class="label-icon">🍽️</span> Meal
+                </label>
+                <select id="meal_type" name="meal_type" class="form-control form-select">
+                  <option value="Any">Any Meal</option>
+                  <option value="Breakfast">🌅 Breakfast</option>
+                  <option value="Lunch">☀️ Lunch</option>
+                  <option value="Dinner">🌙 Dinner</option>
+                  <option value="Snack">🍿 Snack</option>
+                  <option value="Dessert">🍰 Dessert</option>
+                  <option value="Appetizer">🥗 Appetizer</option>
+                  <option value="Soup">🍲 Soup</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Dietary -->
+            <div class="form-group">
+              <label for="dietary" class="form-label">
+                <span class="label-icon">🌿</span> Dietary Preference
+              </label>
+              <select id="dietary" name="dietary" class="form-control form-select">
+                <option value="None">No Restrictions</option>
+                <option value="Vegetarian">🥦 Vegetarian</option>
+                <option value="Vegan">🌱 Vegan</option>
+                <option value="Gluten-Free">🌾 Gluten-Free</option>
+                <option value="Dairy-Free">🥛 Dairy-Free</option>
+                <option value="Keto">🥑 Keto</option>
+                <option value="Paleo">🦴 Paleo</option>
+                <option value="Low-Carb">📉 Low-Carb</option>
+                <option value="Nut-Free">🚫 Nut-Free</option>
+              </select>
+            </div>
+
+            <button type="submit" class="btn-generate" id="generateBtn">
+              <span class="btn-text">✨ Generate My Recipe</span>
+              <span class="btn-loading hidden">
+                <span class="spinner"></span>&nbsp;Crafting your recipe…
+              </span>
+            </button>
+
+          </form>
+        </aside>
+
+        <!-- ── Output Panel ──────────────────────────────────────────── -->
+        <section class="output-panel">
+
+          <!-- Empty state -->
+          <div class="empty-state" id="emptyState">
+            <div class="empty-icon-wrap">👨‍🍳</div>
+            <h3>Your Recipe Will Appear Here</h3>
+            <p>Add your ingredients on the left and click <strong>Generate My Recipe</strong> — the AI does the rest.</p>
+            <div class="empty-examples">
+              <span class="example-tag">🍗 chicken, garlic, lemon</span>
+              <span class="example-tag">🥚 eggs, cheese, spinach</span>
+              <span class="example-tag">🍝 pasta, tomatoes, basil</span>
+              <span class="example-tag">🍚 rice, soy sauce, vegetables</span>
+            </div>
+          </div>
+
+          <!-- Error state -->
+          <div class="error-state hidden" id="errorState">
+            <div class="error-icon" id="errorIcon">⚠️</div>
+            <h3 id="errorTitle">Something Went Wrong</h3>
+            <p id="errorMsg"></p>
+            <button class="btn-retry" id="retryBtn">Try Again</button>
+          </div>
+
+          <!-- Recipe card -->
+          <div class="recipe-card hidden" id="recipeCard">
+
+            <div class="recipe-header">
+              <div class="recipe-header-top">
+                <span class="recipe-cuisine-tag" id="recipeCuisineTag">✦ AI Generated</span>
+              </div>
+              <h2 class="recipe-name" id="recipeName"></h2>
+              <p class="recipe-description" id="recipeDescription"></p>
+              <div class="recipe-meta" id="recipeMeta"></div>
+            </div>
+
+            <div class="recipe-body">
+
+              <div class="recipe-section" id="ingredientsSection">
+                <h3 class="section-title">
+                  <span class="section-icon">🛒</span> Ingredients
+                </h3>
+                <ul class="ingredients-list" id="ingredientsList"></ul>
+              </div>
+
+              <div class="recipe-section" id="instructionsSection">
+                <h3 class="section-title">
+                  <span class="section-icon">📋</span> Instructions
+                </h3>
+                <ol class="instructions-list" id="instructionsList"></ol>
+              </div>
+
+              <div class="two-col">
+                <div class="recipe-section" id="tipsSection">
+                  <h3 class="section-title">
+                    <span class="section-icon">✦</span> Chef's Tips
+                  </h3>
+                  <ul class="tips-list" id="tipsList"></ul>
+                </div>
+
+                <div class="recipe-section nutrition-section" id="nutritionSection">
+                  <h3 class="section-title">
+                    <span class="section-icon">🥗</span> Nutrition
+                  </h3>
+                  <p class="nutrition-text" id="nutritionText"></p>
+                </div>
+              </div>
+
+            </div>
+
+            <div class="recipe-footer">
+              <span class="recipe-footer-label">✦ Generated by IBM watsonx.ai</span>
+              <button class="btn-secondary" id="copyBtn">📋 Copy Recipe</button>
+              <button class="btn-secondary" id="newRecipeBtn">🔄 New Recipe</button>
+            </div>
+
+          </div>
+        </section>
+
+      </div><!-- /.layout -->
+    </div><!-- /.container -->
+  </main>
+
+  <!-- ── Footer ─────────────────────────────────────────────────────────── -->
+  <footer class="site-footer">
+    <div class="container">
+      <p>Built with <span>Flask</span> &amp; <span>IBM watsonx.ai</span> &nbsp;✦&nbsp; AI Recipe Generator</p>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
